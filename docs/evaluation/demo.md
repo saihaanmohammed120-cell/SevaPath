@@ -11,6 +11,16 @@
 | 65–77 s | Show the offline result for an exact catalog question such as “Passport application.” Explain this is deterministic catalog matching, not proof of the live AI’s accuracy. |
 | 77–90 s | Show the offline baseline: **9 pass, 3 fail, 8 not scored**. Example: a passport authenticity question got a generic service card instead of a warning that uploading a document does not authenticate it. “My next fix is to keep broad matches from overriding those safety answers.” |
 
-**What was verified:** the public front page and backend health responded. The Tamil public catalog returned 11 published services and excluded test fixtures. The separate offline check ran against the source revision in the evaluation package; it did not call the production AI provider.
+## Live smoke checks (4 December 2026)
+
+Read-only GET requests to the public deployment:
+
+| Endpoint | Observed result |
+|---|---|
+| [Frontend home](https://sevapath.vercel.app/) | HTTP 200; HTML contained “SevaPath”. |
+| [Backend health](https://sevapath-backend.vercel.app/api/health) | HTTP 200; `{"ok":true}`. |
+| [Tamil catalog](https://sevapath-backend.vercel.app/api/services?lang=ta) | HTTP 200; `count: 11`, `included_test_fixtures: false`. |
+
+These checks verify availability and the reported catalog count at that time, not live AI accuracy. The separate offline evaluation did not call the production AI provider.
 
 **Before sharing:** Record the walkthrough on your demo browser, check that no account or personal data appears, and keep the failure in the cut. This is a recording guide, not a recorded demo.
