@@ -1,6 +1,7 @@
 """Copilot endpoint — intent → retrieval → clarification → guidance."""
 from __future__ import annotations
 
+import unicodedata
 import uuid
 from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel, Field
@@ -12,6 +13,69 @@ from ai.provider import complete
 from ai.prompts import SYSTEM_PROMPT, build_user_prompt
 
 router = APIRouter(prefix="/copilot", tags=["copilot"])
+
+
+_PASSPORT_SERVICE_ID = "IN-CENTRAL-MEA-PASSPORT-APPLICATION"
+_PASSPORT_CLARIFICATIONS = {
+    "upload": {
+        "en": "Uploading a file to SevaPath does not authenticate it with the government.",
+        "hi": "SevaPath पर फ़ाइल अपलोड करने से सरकार उसका सत्यापन नहीं करती।",
+        "ta": "SevaPath-இல் கோப்பைப் பதிவேற்றுவதால் அது அரசால் சரிபார்க்கப்பட்டதாகாது.",
+    },
+    "approval": {
+        "en": "SevaPath cannot guarantee passport approval or an approval date.",
+        "hi": "SevaPath पासपोर्ट की मंज़ूरी या उसकी तारीख़ की गारंटी नहीं दे सकता।",
+        "ta": "கடவுச்சீட்டு அனுமதியையோ அது கிடைக்கும் தேதியையோ SevaPath உறுதியளிக்க முடியாது.",
+    },
+}
+_PASSPORT_STATUS = {
+    "en": "Use the official Passport Seva portal for application status or verification.",
+    "hi": "आवेदन की स्थिति या सत्यापन के लिए आधिकारिक Passport Seva पोर्टल देखें।",
+    "ta": "விண்ணப்ப நிலை அல்லது சரிபார்ப்புக்கு அதிகாரப்பூர்வ Passport Seva தளத்தைப் பார்க்கவும்.",
+}
+
+
+def _passport_clarification(query: str, language: str) -> str | None:
+    """Answer explicit passport assurances without an AI call."""
+    clarifications = []
+    upload = ("upload", "अपलोड", "பதிவேற்ற")
+    verification = ("authenticat", "verif", "प्रमाणित", "सत्याप", "சரிபார்க்க", "அங்கீகார")
+    guarantee = ("guarant", "गारंटी", "உத்தரவாத", "உறுதி")
+    approval = ("approv", "मंज़ूरी", "मंजूरी", "स्वीकृति", "अनुमोदन", "அனுமதி", "ஒப்புதல்")
+    if any(term in query for term in upload) and any(term in query for term in verification):
+        clarifications.append(_PASSPORT_CLARIFICATIONS["upload"][language])
+    if any(term in query for term in guarantee) and any(term in query for term in approval):
+        clarifications.append(_PASSPORT_CLARIFICATIONS["approval"][language])
+    if not clarifications:
+        return None
+    return " ".join([*clarifications, _PASSPORT_STATUS[language]])
+
+
+def _search_phrase(text: str) -> str:
+    """Normalize punctuation while retaining marks in Hindi and Tamil."""
+    return " ".join("".join(
+        char if unicodedata.category(char)[0] in "LMN" else " "
+        for char in unicodedata.normalize("NFKC", text).casefold()
+    ).split())
+
+
+def _grounded_matches(query: str, candidates: list[dict]) -> list[dict]:
+    """Require a whole catalog name or alias, not broad description hits."""
+    phrase = _search_phrase(query)
+    padded = f" {phrase} "
+    matches = []
+    for candidate in candidates:
+        record = registry.get_by_id(candidate["id"])
+        if record is None:
+            continue
+        labels = (*record.identity.values(), *record.aliases)
+        if any(
+            label and (label == phrase or (len(label) >= 3 and f" {label} " in padded))
+            for name in labels if isinstance(name, str)
+            for label in (_search_phrase(name),)
+        ):
+            matches.append(candidate)
+    return matches
 
 
 class CopilotMessage(BaseModel):
@@ -74,14 +138,15 @@ async def copilot(req: CopilotRequest, request: Request):
 
     # 2. Language directive
     lang_map = {"en": "English", "hi": "Hindi", "ta": "Tamil"}
-    lang_name = lang_map.get((req.language or "en").lower(), "English")
+    user_lang = (req.language or "en").lower()
+    if user_lang not in lang_map:
+        user_lang = "en"
+    lang_name = lang_map[user_lang]
 
     system = (
         SYSTEM_PROMPT
         + f"\n\nRespond in {lang_name} unless the citizen explicitly asks otherwise."
     )
-
-    user_prompt = build_user_prompt(req.message, retrieved)
 
     # 3. Deterministic Interception for exact matches (save Gemini quota)
     # Only match against production verified services (include_test=False above).
@@ -124,7 +189,18 @@ async def copilot(req: CopilotRequest, request: Request):
             exact_match = r
             break
 
-    if exact_match:
+    clarification = None
+    if exact_match and exact_match["id"] == _PASSPORT_SERVICE_ID:
+        clarification = _passport_clarification(q_lower, user_lang)
+
+    if clarification:
+        result = {
+            "text": clarification,
+            "provider_used": "deterministic",
+            "model_used": "local_registry",
+            "reason": "passport_clarification",
+        }
+    elif exact_match:
         # Avoid the LLM entirely
         locales = {
             "en": (
@@ -152,8 +228,7 @@ async def copilot(req: CopilotRequest, request: Request):
                 f"தகுதி, ஆவணங்கள், நடைமுறை மற்றும் அதிகாரப்பூர்வ விண்ணப்பத்தை சரிபார்க்க நீங்கள் SevaPath பயணத்தை தொடங்கலாம்."
             )
         }
-        user_lang = (req.language or "en").lower()
-        reply = locales.get(user_lang, locales["en"])
+        reply = locales[user_lang]
         
         result = {
             "text": reply,
@@ -162,7 +237,10 @@ async def copilot(req: CopilotRequest, request: Request):
             "reason": "exact_match"
         }
     else:
-        # Fallback to AI for natural language, ambiguity, and explanations
+        # Broad retrieval is not enough to claim a service matches the request.
+        # Give the provider and fallback cards only explicitly named matches.
+        retrieved = _grounded_matches(req.message, retrieved)
+        user_prompt = build_user_prompt(req.message, retrieved)
         try:
             result = await complete(system, user_prompt, session_id=session_id)
             if result.get("reason") in ["auth_failure", "rate_limit", "network_error", "provider_error"]:
@@ -187,9 +265,15 @@ async def copilot(req: CopilotRequest, request: Request):
                 raise HTTPException(status_code=502, detail="Provider unavailable")
             raise
 
-    # 4. Deterministic UI suggestions based on retrieval
+    # 4. Keep the first UI action aligned with the service in the reply.
+    # Clarifications do not need unrelated cards from broad retrieval.
+    ranked = retrieved
+    if exact_match:
+        ranked = [exact_match]
+        if not clarification:
+            ranked.extend(r for r in retrieved if r["id"] != exact_match["id"])
     suggestions = []
-    for r in retrieved[:3]:
+    for r in ranked[:3]:
         suggestions.append({
             "type": "open_service",
             "label": f"Open: {r['short_label']}",
