@@ -1,6 +1,7 @@
 """Copilot endpoint — intent → retrieval → clarification → guidance."""
 from __future__ import annotations
 
+import unicodedata
 import uuid
 from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel, Field
@@ -48,6 +49,33 @@ def _passport_clarification(query: str, language: str) -> str | None:
     if not clarifications:
         return None
     return " ".join([*clarifications, _PASSPORT_STATUS[language]])
+
+
+def _search_phrase(text: str) -> str:
+    """Normalize punctuation while retaining marks in Hindi and Tamil."""
+    return " ".join("".join(
+        char if unicodedata.category(char)[0] in "LMN" else " "
+        for char in unicodedata.normalize("NFKC", text).casefold()
+    ).split())
+
+
+def _grounded_matches(query: str, candidates: list[dict]) -> list[dict]:
+    """Require a whole catalog name or alias, not broad description hits."""
+    phrase = _search_phrase(query)
+    padded = f" {phrase} "
+    matches = []
+    for candidate in candidates:
+        record = registry.get_by_id(candidate["id"])
+        if record is None:
+            continue
+        labels = (*record.identity.values(), *record.aliases)
+        if any(
+            label and (label == phrase or (len(label) >= 3 and f" {label} " in padded))
+            for name in labels if isinstance(name, str)
+            for label in (_search_phrase(name),)
+        ):
+            matches.append(candidate)
+    return matches
 
 
 class CopilotMessage(BaseModel):
@@ -119,8 +147,6 @@ async def copilot(req: CopilotRequest, request: Request):
         SYSTEM_PROMPT
         + f"\n\nRespond in {lang_name} unless the citizen explicitly asks otherwise."
     )
-
-    user_prompt = build_user_prompt(req.message, retrieved)
 
     # 3. Deterministic Interception for exact matches (save Gemini quota)
     # Only match against production verified services (include_test=False above).
@@ -211,7 +237,10 @@ async def copilot(req: CopilotRequest, request: Request):
             "reason": "exact_match"
         }
     else:
-        # Fallback to AI for natural language, ambiguity, and explanations
+        # Broad retrieval is not enough to claim a service matches the request.
+        # Give the provider and fallback cards only explicitly named matches.
+        retrieved = _grounded_matches(req.message, retrieved)
+        user_prompt = build_user_prompt(req.message, retrieved)
         try:
             result = await complete(system, user_prompt, session_id=session_id)
             if result.get("reason") in ["auth_failure", "rate_limit", "network_error", "provider_error"]:

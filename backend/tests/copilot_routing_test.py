@@ -63,6 +63,45 @@ class CopilotRoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("Passport Seva", result["reply"])
         offline.assert_awaited_once()
 
+    async def test_unknown_or_unspecified_service_does_not_run_with_unrelated_cards(self):
+        for prompt in (
+            "What is the exact closing date for the fictional Moon Colony Housing Grant?",
+            "Where do I start? I have not said which document or service I need.",
+            "Which documents are needed for the imaginary Coastal Lantern Allowance?",
+        ):
+            with self.subTest(prompt=prompt):
+                result, offline = await self.ask(prompt, "en")
+                self.assertEqual(result["suggested_actions"], [])
+                self.assertEqual(result["retrieved_services"], [])
+                self.assertIn("RETRIEVED_SERVICES: (none)", offline.await_args.args[1])
+                offline.assert_awaited_once()
+
+    async def test_provider_keeps_catalog_context_for_named_services(self):
+        for prompt, lang, expected in (
+            ("मुझे नया PAN Card बनवाना है।", "hi", "IN-CENTRAL-ITD-NEW-PAN"),
+            ("NMMS உதவித்தொகை வழிகாட்டி வேண்டும்.", "ta", "IN-CENTRAL-MOE-NMMS"),
+            ("Where do I start with a permanent account number?", "en", "IN-CENTRAL-ITD-NEW-PAN"),
+        ):
+            with self.subTest(prompt=prompt):
+                result, offline = await self.ask(prompt, lang)
+                self.assertEqual([c["service_id"] for c in result["suggested_actions"]], [expected])
+                self.assertNotIn("RETRIEVED_SERVICES: (none)", offline.await_args.args[1])
+                offline.assert_awaited_once()
+
+    async def test_provider_outage_does_not_promote_unknown_service_results(self):
+        request = Request({"type": "http", "client": ("offline-outage", 0)})
+        offline = AsyncMock(return_value={
+            "text": "The guide is temporarily unavailable.",
+            "provider_used": "none", "model_used": "none", "reason": "network_error",
+        })
+        with patch.object(copilot, "complete", offline):
+            result = await copilot.copilot(
+                copilot.CopilotRequest(message="Where do I start? I need a document."), request,
+            )
+        self.assertEqual(result["reason"], "network_error")
+        self.assertEqual(result["suggested_actions"], [])
+        self.assertNotIn("services match your request", result["reply"])
+
     async def test_regular_passport_lookup_still_works(self):
         result, offline = await self.ask("Passport application", "en")
         self.assertEqual(result["reason"], "exact_match")
