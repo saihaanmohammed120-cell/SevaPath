@@ -18,10 +18,25 @@ data = {k: src[k] for k in ("_LABELS", "_SOURCES", "_TITLES", "_COPY", "PASSPORT
 data.update(safety)
 data["CHECKED"] = src["CHECKED"].isoformat()
 data["DETAIL"] = src["_DETAIL"].pattern
-output = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-dest = root / "frontend/pilot/reviewed-data.json"
-if "--check" in sys.argv:
-    if dest.read_text(encoding="utf-8") != output:
-        sys.exit("Regenerate the preview data: python scripts/sync_preview_pilot.py")
-else:
-    dest.write_text(output, encoding="utf-8")
+checklist = {
+    "checked": data["CHECKED"],
+    "maxAgeDays": data["MAX_AGE_DAYS"],
+    "services": {
+        name: {
+            "title": data["_SOURCES"][key][0],
+            "url": data["_SOURCES"][key][1],
+            "titles": data["_TITLES"][key],
+        }
+        for name, key in (("passport", data["PASSPORT"]), ("driving", data["DRIVING"]))
+    },
+}
+for dest, payload in (
+    (root / "frontend/pilot/reviewed-data.json", data),
+    (root / "frontend/src/lib/pilot-checklist-sources.json", checklist),
+):
+    output = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    if "--check" in sys.argv:
+        if not dest.is_file() or dest.read_text(encoding="utf-8") != output:
+            sys.exit("Regenerate the preview data: python scripts/sync_preview_pilot.py")
+    else:
+        dest.write_text(output, encoding="utf-8")

@@ -13,6 +13,7 @@ import { isPilotPreview } from '../lib/pilotPreview';
 import { TIDS } from '../lib/testids';
 import TrustBadge from './TrustBadge';
 import ReadAloud from './ReadAloud';
+import PilotChecklist from './PilotChecklist';
 
 const sourceLabels = {
   en: { title: 'Official source', checked: 'Checked' },
@@ -226,76 +227,75 @@ export default function CopilotDock() {
             </div>
           </div>
 
-          <div
-            className="flex-1 overflow-y-auto px-4 py-5 space-y-4"
-            role="log"
-            aria-live="polite"
-          >
-            {messages.length === 0 && (
-              <div className="text-sm space-y-4">
-                <div>
-                  <Heading level={3} className="mb-1">
-                    {contextualTitle}
-                  </Heading>
-                  <Text type="body" as="p">{pilotPreview ? ({en: 'Preview: Passport and Driving Licence only.', hi: 'पूर्वावलोकन: केवल पासपोर्ट और ड्राइविंग लाइसेंस।', ta: 'முன்னோட்டம்: கடவுச்சீட்டு மற்றும் ஓட்டுநர் உரிமம் மட்டும்.'}[lang] || 'Preview: Passport and Driving Licence only.') : t.copilot.emptyBody}</Text>
-                </div>
-                <div>
-                  <Text type="label" className="mb-2">
-                    Try one of these
-                  </Text>
-                  <div className="flex flex-wrap gap-2">
-                    {contextualSuggestions.map((s, i) => (
-                      <Button
-                        key={i}
-                        label={s}
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => sendText(s)}
-                        data-testid={`copilot-suggestion-${i}`}
-                      />
-                    ))}
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4">
+            {pilotPreview && <PilotChecklist lang={lang} />}
+            <div className="space-y-4" role="log" aria-live="polite">
+              {messages.length === 0 && (
+                <div className="text-sm space-y-4">
+                  <div>
+                    <Heading level={3} className="mb-1">
+                      {contextualTitle}
+                    </Heading>
+                    <Text type="body" as="p">{pilotPreview ? ({en: 'Preview: Passport and Driving Licence only.', hi: 'पूर्वावलोकन: केवल पासपोर्ट और ड्राइविंग लाइसेंस।', ta: 'முன்னோட்டம்: கடவுச்சீட்டு மற்றும் ஓட்டுநர் உரிமம் மட்டும்.'}[lang] || 'Preview: Passport and Driving Licence only.') : t.copilot.emptyBody}</Text>
+                  </div>
+                  <div>
+                    <Text type="label" className="mb-2">
+                      Try one of these
+                    </Text>
+                    <div className="flex flex-wrap gap-2">
+                      {contextualSuggestions.map((s, i) => (
+                        <Button
+                          key={i}
+                          label={s}
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => sendText(s)}
+                          data-testid={`copilot-suggestion-${i}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="text-xs border border-border rounded-md p-3 bg-muted/40 leading-relaxed">
+                    <Text type="supporting" as="p">{t.copilot.safety}</Text>
                   </div>
                 </div>
-                <div className="text-xs border border-border rounded-md p-3 bg-muted/40 leading-relaxed">
-                  <Text type="supporting" as="p">{t.copilot.safety}</Text>
-                </div>
-              </div>
-            )}
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                data-testid={TIDS.copilotMessage(i)}
-                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
+              )}
+              {messages.map((m, i) => (
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                    m.role === 'user'
-                      ? 'bg-primary text-primary-foreground rounded-tr-sm'
-                      : m.error
-                      ? 'bg-destructive/10 text-destructive border border-destructive/30 rounded-tl-sm'
-                      : 'bg-muted text-stone-800 dark:text-stone-200 border border-border rounded-tl-sm'
-                  }`}
+                  key={i}
+                  data-testid={TIDS.copilotMessage(i)}
+                  className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  <p className="whitespace-pre-line">{m.content}</p>
-                  {m.role === 'assistant' && !m.error && (
-                    <OfficialSources sources={m.meta?.official_sources} lang={lang} />
-                  )}
-                  {m.role === 'assistant' && !m.error && (
-                    <div className="mt-2 -ml-1">
-                      <ReadAloud text={m.content} />
-                    </div>
-                  )}
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                      m.role === 'user'
+                        ? 'bg-primary text-primary-foreground rounded-tr-sm'
+                        : m.error
+                        ? 'bg-destructive/10 text-destructive border border-destructive/30 rounded-tl-sm'
+                        : 'bg-muted text-stone-800 dark:text-stone-200 border border-border rounded-tl-sm'
+                    }`}
+                  >
+                    <p className="whitespace-pre-line">{m.content}</p>
+                    {m.role === 'assistant' && !m.error && (
+                      <OfficialSources sources={m.meta?.official_sources} lang={lang} />
+                    )}
+                    {m.role === 'assistant' && !m.error && (
+                      <div className="mt-2 -ml-1">
+                        <ReadAloud text={m.content} />
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-            {sending && (
-              <div className="flex justify-start">
-                <div className="rounded-2xl px-4 py-2.5 text-sm bg-muted border border-border inline-flex items-center gap-2 text-stone-600">
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  Thinking…
+              ))}
+              {sending && (
+                <div className="flex justify-start">
+                  <div className="rounded-2xl px-4 py-2.5 text-sm bg-muted border border-border inline-flex items-center gap-2 text-stone-600">
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    Thinking…
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <form
