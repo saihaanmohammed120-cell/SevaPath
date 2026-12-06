@@ -9,6 +9,7 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import VoiceInput from '../components/VoiceInput';
 import LifeSituationCards from '../components/LifeSituationCards';
 import HowItWorks from '../components/HowItWorks';
+import ServiceChecklist, { checklistCopy } from '../components/ServiceChecklist';
 import CinematicBackground from '../components/CinematicBackground';
 import { useLang } from '../context/LanguageContext';
 import { useJourney } from '../context/JourneyContext';
@@ -16,7 +17,7 @@ import { getService } from '../lib/api';
 import { TIDS } from '../lib/testids';
 
 export default function Home() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const nav = useNavigate();
   const { startJourney } = useJourney();
   const [goal, setGoal] = useState('');
@@ -149,15 +150,20 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-3"
+            className="mt-3 max-w-full min-w-0"
           >
-            <Button
-              variant="ghost"
-              label={`${t.home.notSure} \u2192`}
-              onClick={() => nav('/discover?open=1')}
-              data-testid={TIDS.notSureBtn}
-            />
+            <button type="button" onClick={() => nav('/discover?open=1')} data-testid={TIDS.notSureBtn}
+              className="min-h-11 max-w-full rounded-lg px-3 py-2 text-center text-sm font-semibold leading-relaxed hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary [overflow-wrap:anywhere]">
+              {t.home.notSure} <span aria-hidden="true">→</span>
+            </button>
           </motion.div>
+
+          <a href="#application-checklists"
+            className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary"
+            data-testid="checklist-jump">
+            <CheckSquare className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            {checklistCopy(lang).jump}
+          </a>
 
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -191,6 +197,8 @@ export default function Home() {
             </div>
           </motion.div>
       </section>
+
+      <ServiceChecklist lang={lang} />
 
       <section className="mt-24 border-t border-border pt-24 mb-16">
         <HowItWorks />
