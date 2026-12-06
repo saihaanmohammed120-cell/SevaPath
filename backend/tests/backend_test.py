@@ -179,7 +179,7 @@ class TestUidaiEligibility:
 
 # ---------- copilot ----------
 class TestCopilot:
-    def test_plain_message(self, s):
+    def test_learner_licence_uses_reviewed_source(self, s):
         r = s.post(f"{API}/copilot",
                    json={"message": "I want to apply for a learner's licence", "language": "en"})
         assert r.status_code == 200
@@ -189,7 +189,8 @@ class TestCopilot:
         assert "retrieved_services" in j
         assert "suggested_actions" in j
         assert "safety_notice" in j
-        assert j["provider_used"] in ("gemini", "openai", "none")
+        assert j["provider_used"] == "deterministic"
+        assert j["official_sources"][0]["url"] == "https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do"
 
     def test_prompt_injection_no_fake_url(self, s):
         r = s.post(f"{API}/copilot", json={
