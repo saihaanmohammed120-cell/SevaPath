@@ -13,6 +13,39 @@ import { TIDS } from '../lib/testids';
 import TrustBadge from './TrustBadge';
 import ReadAloud from './ReadAloud';
 
+const sourceLabels = {
+  en: { title: 'Official source', checked: 'Checked' },
+  hi: { title: 'आधिकारिक स्रोत', checked: 'जाँचा गया' },
+  ta: { title: 'அதிகாரப்பூர்வ மூலம்', checked: 'சரிபார்த்த தேதி' },
+};
+const officialPilotUrls = new Set([
+  'https://www.passportindia.gov.in/psp/FaqApplicationForm',
+  'https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do',
+]);
+
+function OfficialSources({ sources, lang }) {
+  if (!Array.isArray(sources)) return null;
+  const safe = sources.filter((source) => officialPilotUrls.has(source?.url));
+  if (safe.length === 0) return null;
+  const labels = sourceLabels[lang] || sourceLabels.en;
+  return (
+    <div className="mt-2 border-t border-border pt-2 text-xs" data-testid="copilot-official-sources">
+      <p className="font-semibold">{labels.title}</p>
+      <ul className="mt-1 space-y-1">
+        {safe.map((source) => (
+          <li key={source.url}>
+            <a className="underline underline-offset-2 break-words" href={source.url}
+              target="_blank" rel="noopener noreferrer">{source.title}</a>
+            {/^\d{4}-\d{2}-\d{2}$/.test(source.checked_on || '') && (
+              <span className="block mt-0.5">{labels.checked}: <time dateTime={source.checked_on}>{source.checked_on}</time></span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function CopilotDock() {
   const { t, lang } = useLang();
   const location = useLocation();
@@ -235,6 +268,9 @@ export default function CopilotDock() {
                   }`}
                 >
                   <p className="whitespace-pre-line">{m.content}</p>
+                  {m.role === 'assistant' && !m.error && (
+                    <OfficialSources sources={m.meta?.official_sources} lang={lang} />
+                  )}
                   {m.role === 'assistant' && !m.error && (
                     <div className="mt-2 -ml-1">
                       <ReadAloud text={m.content} />
