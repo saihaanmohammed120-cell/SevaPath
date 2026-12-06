@@ -9,6 +9,7 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { useLang } from '../context/LanguageContext';
 import { useJourney } from '../context/JourneyContext';
 import { askCopilot } from '../lib/api';
+import { isPilotPreview } from '../lib/pilotPreview';
 import { TIDS } from '../lib/testids';
 import TrustBadge from './TrustBadge';
 import ReadAloud from './ReadAloud';
@@ -77,8 +78,16 @@ export default function CopilotDock() {
 
   let contextualSuggestions = t.copilot.suggestions;
   let contextualTitle = t.copilot.emptyTitle;
+  const pilotPreview = isPilotPreview();
+  const pilotSuggestions = {
+    en: ['I need to apply for a passport', 'How do I start a Driving Licence application?'],
+    hi: ['पासपोर्ट के लिए आवेदन कैसे करूँ?', 'ड्राइविंग लाइसेंस कहाँ से शुरू करूँ?'],
+    ta: ['கடவுச்சீட்டுக்கு எவ்வாறு விண்ணப்பிப்பது?', 'ஓட்டுநர் உரிமம் எங்கு பெறுவது?'],
+  };
+  if (pilotPreview) contextualSuggestions = pilotSuggestions[lang] || pilotSuggestions.en;
+
   
-  if (isJourneyRoute && stage) {
+  if (!pilotPreview && isJourneyRoute && stage) {
     if (stage === 'eligibility') {
       contextualSuggestions = ["Explain this eligibility rule", "What if I don't meet one condition?"];
       contextualTitle = "Need help with eligibility?";
@@ -228,7 +237,7 @@ export default function CopilotDock() {
                   <Heading level={3} className="mb-1">
                     {contextualTitle}
                   </Heading>
-                  <Text type="body" as="p">{t.copilot.emptyBody}</Text>
+                  <Text type="body" as="p">{pilotPreview ? ({en: 'Preview: Passport and Driving Licence only.', hi: 'पूर्वावलोकन: केवल पासपोर्ट और ड्राइविंग लाइसेंस।', ta: 'முன்னோட்டம்: கடவுச்சீட்டு மற்றும் ஓட்டுநர் உரிமம் மட்டும்.'}[lang] || 'Preview: Passport and Driving Licence only.') : t.copilot.emptyBody}</Text>
                 </div>
                 <div>
                   <Text type="label" className="mb-2">
