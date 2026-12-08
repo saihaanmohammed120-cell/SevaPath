@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from typing import List, Optional, Literal
 import time
 
-from services import registry
+from services import registry, source_pilot
 from ai.provider import complete
 from ai.prompts import SYSTEM_PROMPT, build_user_prompt
 
@@ -142,6 +142,22 @@ async def copilot(req: CopilotRequest, request: Request):
     if user_lang not in lang_map:
         user_lang = "en"
     lang_name = lang_map[user_lang]
+    pilot_matches = source_pilot.match(req.message)
+    if pilot_matches:
+        clarification = (_passport_clarification(req.message.casefold(), user_lang)
+                         if pilot_matches == [_PASSPORT_SERVICE_ID] else None)
+        reply, reason, sources, cards = source_pilot.response(req.message, user_lang, pilot_matches, clarification)
+        return {
+            "session_id": session_id,
+            "reply": reply,
+            "provider_used": "deterministic",
+            "model_used": "official_source_pilot",
+            "reason": reason,
+            "official_sources": sources,
+            "suggested_actions": cards,
+            "retrieved_services": [item for item in retrieved if item["id"] in {c["service_id"] for c in cards}],
+            "safety_notice": "SevaPath is a guide, not a government authority.",
+        }
 
     system = (
         SYSTEM_PROMPT

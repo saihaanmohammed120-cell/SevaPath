@@ -1,0 +1,24 @@
+{
+  "checked": "2026-12-06",
+  "maxAgeDays": 90,
+  "services": {
+    "passport": {
+      "title": "Passport Seva · Ministry of External Affairs",
+      "url": "https://www.passportindia.gov.in/psp/FaqApplicationForm",
+      "titles": {
+        "en": "Passport Application",
+        "hi": "पासपोर्ट आवेदन",
+        "ta": "கடவுச்சீட்டு விண்ணப்பம்"
+      }
+    },
+    "driving": {
+      "title": "Sarathi · Ministry of Road Transport and Highways",
+      "url": "https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do",
+      "titles": {
+        "en": "Driving Licence",
+        "hi": "Driving Licence (ड्राइविंग लाइसेंस)",
+        "ta": "ஓட்டுநர் உரிமம்"
+      }
+    }
+  }
+}

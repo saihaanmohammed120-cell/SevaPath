@@ -2,6 +2,12 @@
 const path = require("path");
 require("dotenv").config();
 
+// Bake in preview routing on this branch only, including its immutable preview URL.
+if (process.env.VERCEL_ENV === "preview" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "feat/official-source-pilot") {
+  process.env.REACT_APP_SEVAPATH_PILOT_BRANCH = "1";
+}
+
 // Check if we're in development/preview mode (not production build)
 // Craco sets NODE_ENV=development for start, NODE_ENV=production for build
 const isDevServer = process.env.NODE_ENV !== "production";

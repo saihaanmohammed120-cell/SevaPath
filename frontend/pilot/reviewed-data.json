@@ -1,0 +1,104 @@
+{
+  "_LABELS": {
+    "IN-CENTRAL-MEA-PASSPORT-APPLICATION": [
+      "passport",
+      "passport application",
+      "पासपोर्ट",
+      "கடவுச்சீட்டு",
+      "பாஸ்போர்ட்"
+    ],
+    "IN-CENTRAL-MORTH-DRIVING-LICENCE": [
+      "driving licence",
+      "driving license",
+      "driver licence",
+      "driver license",
+      "driver s licence",
+      "driver s license",
+      "learner licence",
+      "learner license",
+      "learner s licence",
+      "learner s license",
+      "ड्राइविंग लाइसेंस",
+      "ड्राइविंग लाइसेन्स",
+      "वाहन चालक लाइसेंस",
+      "ஓட்டுநர் உரிமம்",
+      "டிரைவிங் லைசென்ஸ்"
+    ]
+  },
+  "_SOURCES": {
+    "IN-CENTRAL-MEA-PASSPORT-APPLICATION": [
+      "Passport Seva · Ministry of External Affairs",
+      "https://www.passportindia.gov.in/psp/FaqApplicationForm"
+    ],
+    "IN-CENTRAL-MORTH-DRIVING-LICENCE": [
+      "Sarathi · Ministry of Road Transport and Highways",
+      "https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do"
+    ]
+  },
+  "_TITLES": {
+    "IN-CENTRAL-MEA-PASSPORT-APPLICATION": {
+      "en": "Passport Application",
+      "hi": "पासपोर्ट आवेदन",
+      "ta": "கடவுச்சீட்டு விண்ணப்பம்"
+    },
+    "IN-CENTRAL-MORTH-DRIVING-LICENCE": {
+      "en": "Driving Licence",
+      "hi": "Driving Licence (ड्राइविंग लाइसेंस)",
+      "ta": "ஓட்டுநர் உரிமம்"
+    }
+  },
+  "_COPY": {
+    "passport_start": [
+      "Passport Seva separates first-time ordinary passport applications from re-issues. If you previously held an ordinary passport, check the re-issue guidance. For your document list, use the official Document Advisor.",
+      "Passport Seva में पहली बार साधारण पासपोर्ट का आवेदन और दोबारा जारी कराने का आवेदन अलग हैं। यदि आपके पास पहले साधारण पासपोर्ट था, तो दोबारा जारी कराने के निर्देश देखें। दस्तावेज़ों की सूची के लिए आधिकारिक Document Advisor देखें।",
+      "முதல் முறையாகச் சாதாரண கடவுச்சீட்டுக்கு விண்ணப்பிப்பதையும், மீண்டும் வழங்கக் கோருவதையும் Passport Seva தனித்தனியாகக் கையாள்கிறது. முன்பு சாதாரண கடவுச்சீட்டு இருந்தால், மீண்டும் வழங்குவதற்கான வழிகாட்டியைப் பாருங்கள். ஆவணப் பட்டியலுக்கு அதிகாரப்பூர்வ Document Advisor-ஐப் பயன்படுத்துங்கள்."
+    ],
+    "passport_detail": [
+      "I cannot verify an exact fee, date or eligibility decision for your case. Are you applying for your first ordinary passport or for a re-issue? Check the official Passport Seva guidance before acting.",
+      "आपके मामले में सही शुल्क, तारीख़ या पात्रता की पुष्टि मैं नहीं कर सकता। क्या आप पहली बार साधारण पासपोर्ट के लिए आवेदन कर रहे हैं या दोबारा जारी कराने के लिए? आगे बढ़ने से पहले आधिकारिक Passport Seva निर्देश देखें।",
+      "உங்கள் விண்ணப்பத்திற்கான சரியான கட்டணம், தேதி அல்லது தகுதியை என்னால் உறுதிப்படுத்த முடியாது. முதல் முறையாகச் சாதாரண கடவுச்சீட்டுக்கு விண்ணப்பிக்கிறீர்களா, அல்லது மீண்டும் வழங்கக் கோருகிறீர்களா? அதிகாரப்பூர்வ Passport Seva வழிகாட்டியைப் பாருங்கள்."
+    ],
+    "driving_start": [
+      "Start by selecting the state or union territory where you need the service on the official Sarathi portal. Which state or union territory and which licence service (new, learner or renewal) do you need?",
+      "आधिकारिक Sarathi पोर्टल पर वह राज्य या केंद्रशासित प्रदेश चुनें जहाँ सेवा चाहिए। आपको किस राज्य या केंद्रशासित प्रदेश में कौन-सी सेवा चाहिए: नया लाइसेंस, लर्नर लाइसेंस या नवीनीकरण?",
+      "அதிகாரப்பூர்வ Sarathi தளத்தில் சேவை தேவைப்படும் மாநிலம் அல்லது ஒன்றியப் பிரதேசத்தைத் தேர்ந்தெடுங்கள். எந்த மாநிலம் அல்லது ஒன்றியப் பிரதேசம்? புதிய உரிமம், பழகுநர் உரிமம் அல்லது புதுப்பித்தல் ஆகியவற்றில் எது தேவை?"
+    ],
+    "driving_detail": [
+      "This guide does not verify exact fees, deadlines, documents or eligibility for your state and application type. Select the state or union territory and the licence service on the official Sarathi portal for the applicable instructions.",
+      "यह गाइड आपके राज्य और आवेदन के प्रकार के लिए सही शुल्क, समय-सीमा, दस्तावेज़ या पात्रता की पुष्टि नहीं करता। लागू निर्देशों के लिए आधिकारिक Sarathi पोर्टल पर अपना राज्य या केंद्रशासित प्रदेश और लाइसेंस सेवा चुनें।",
+      "உங்கள் மாநிலத்திற்கும் விண்ணப்ப வகைக்கும் உரிய கட்டணம், காலக்கெடு, ஆவணங்கள் அல்லது தகுதியை இந்த வழிகாட்டி உறுதிப்படுத்தவில்லை. பொருந்தும் வழிமுறைகளுக்கு அதிகாரப்பூர்வ Sarathi தளத்தில் மாநிலம் அல்லது ஒன்றியப் பிரதேசத்தையும் உரிமச் சேவையையும் தேர்ந்தெடுங்கள்."
+    ],
+    "pilot_choose_service": [
+      "Which service do you want help with first: Passport Application or Driving Licence?",
+      "पहले किस सेवा में मदद चाहिए: पासपोर्ट आवेदन या ड्राइविंग लाइसेंस?",
+      "எந்தச் சேவைக்கு முதலில் உதவி வேண்டும்: கடவுச்சீட்டு விண்ணப்பமா, ஓட்டுநர் உரிமமா?"
+    ],
+    "pilot_source_needs_review": [
+      "The source in this guide is due for review. I cannot verify instructions for your request right now.",
+      "इस गाइड के स्रोत की फिर से जाँच होनी है। अभी मैं आपके अनुरोध के निर्देशों की पुष्टि नहीं कर सकता।",
+      "இந்த வழிகாட்டியின் மூலத்தை மீண்டும் சரிபார்க்க வேண்டும். இப்போது உங்கள் கோரிக்கைக்கான வழிமுறைகளை என்னால் உறுதிப்படுத்த முடியாது."
+    ]
+  },
+  "PASSPORT": "IN-CENTRAL-MEA-PASSPORT-APPLICATION",
+  "DRIVING": "IN-CENTRAL-MORTH-DRIVING-LICENCE",
+  "MAX_AGE_DAYS": 90,
+  "_PASSPORT_CLARIFICATIONS": {
+    "upload": {
+      "en": "Uploading a file to SevaPath does not authenticate it with the government.",
+      "hi": "SevaPath पर फ़ाइल अपलोड करने से सरकार उसका सत्यापन नहीं करती।",
+      "ta": "SevaPath-இல் கோப்பைப் பதிவேற்றுவதால் அது அரசால் சரிபார்க்கப்பட்டதாகாது."
+    },
+    "approval": {
+      "en": "SevaPath cannot guarantee passport approval or an approval date.",
+      "hi": "SevaPath पासपोर्ट की मंज़ूरी या उसकी तारीख़ की गारंटी नहीं दे सकता।",
+      "ta": "கடவுச்சீட்டு அனுமதியையோ அது கிடைக்கும் தேதியையோ SevaPath உறுதியளிக்க முடியாது."
+    }
+  },
+  "_PASSPORT_STATUS": {
+    "en": "Use the official Passport Seva portal for application status or verification.",
+    "hi": "आवेदन की स्थिति या सत्यापन के लिए आधिकारिक Passport Seva पोर्टल देखें।",
+    "ta": "விண்ணப்ப நிலை அல்லது சரிபார்ப்புக்கு அதிகாரப்பூர்வ Passport Seva தளத்தைப் பார்க்கவும்."
+  },
+  "CHECKED": "2026-12-06",
+  "DETAIL": "\\b(?:fee|fees|cost|price|deadline|days|tomorrow|guarantee|eligible|eligibility|amount|documents|approval|required|pay|status|time|timing|mandatory|minimum|maximum)\\b|[₹]|फीस|शुल्क|पात्रता|गारंटी|दस्तावेज़|समय|कब|रुपये|கட்டணம்|காலக்கெடு|தகுதி|ஆவண|நாட்கள்"
+}
